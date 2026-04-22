@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade Predictor | AI-Powered</title>
+  <meta name="description" content="Predict your exam marks and get a personalised weekly study plan.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ─── Design Tokens ─────────────────────────────── */
+    :root {
+      --p:  #8b5cf6;
+      --p2: #d946ef;
+      --g:  #10b981;
+      --y:  #f59e0b;
+      --r:  #ef4444;
+      --bg: #04060f;
+      --s1: #0d1117;
+      --s2: #161b27;
+      --s3: #1e2535;
+      --bdr: rgba(255,255,255,.07);
+      --t:  #f0f4ff;
+      --tm: #8b9cc8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--t);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(139,92,246,.18) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(217,70,239,.13) 0%, transparent 45%);
+    }
+
+    /* ─── Page Header ───────────────────────────────── */
+    .page-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      animation: fadeDown .7s ease-out;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #a78bfa;
+      border: 1px solid rgba(139,92,246,.3);
+      background: rgba(139,92,246,.1);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+    .page-header h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1;
+      background: linear-gradient(135deg, #c4b5fd, #f9a8d4, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .page-header p {
+      color: var(--tm);
+      margin-top: .75rem;
+      font-size: .95rem;
+    }
+
+    /* ─── Main Grid ─────────────────────────────────── */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+    @media (max-width: 720px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── Cards ─────────────────────────────────────── */
+    .card {
+      background: rgba(13,17,23,.8);
+      border: 1px solid var(--bdr);
+      border-radius: 24px;
+      padding: 2rem;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 40px rgba(0,0,0,.4);
+    }
+    .card-title {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--tm);
+      margin-bottom: 1.5rem;
+    }
+
+    /* ─── Input Form ────────────────────────────────── */
+    .input-group { margin-bottom: 1.25rem; }
+    .input-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: .82rem;
+      color: var(--tm);
+      margin-bottom: .5rem;
+    }
+    .input-label span {
+      font-size: .72rem;
+      background: rgba(139,92,246,.12);
+      color: #a78bfa;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+    .input-wrap { position: relative; }
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+    input[type=number] {
+      width: 100%;
+      padding: 13px 14px 13px 42px;
+      background: rgba(4,6,15,.7);
+      border: 1.5px solid var(--bdr);
+      border-radius: 14px;
+      color: var(--t);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color .25s, box-shadow .25s;
+    }
+    input[type=number]::-webkit-inner-spin-button { opacity: .3; }
+    input[type=number]:focus {
+      outline: none;
+      border-color: var(--p);
+      box-shadow: 0 0 0 4px rgba(139,92,246,.15);
+    }
+    .track {
+      height: 3px;
+      background: rgba(255,255,255,.05);
+      border-radius: 99px;
+      margin-top: 7px;
+      overflow: hidden;
+    }
+    .track-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--p), var(--p2));
+      transition: width .4s ease;
+      width: 0%;
+    }
+
+    #predict-btn {
+      width: 100%;
+      padding: 15px;
+      margin-top: 1.5rem;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--p), var(--p2));
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      letter-spacing: .3px;
+      box-shadow: 0 8px 20px rgba(139,92,246,.4);
+      transition: transform .2s, box-shadow .2s, opacity .2s;
+      position: relative;
+    }
+    #predict-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(139,92,246,.5); }
+    #predict-btn:active { transform: translateY(0); }
+    #predict-btn:disabled { opacity: .65; cursor: not-allowed; transform: none; }
+
+    .btn-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .spinner {
+      width: 17px; height: 17px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── Result Panel ──────────────────────────────── */
+    #result-panel { display: none; animation: fadeUp .6s ease-out; }
+
+    /* Score ring */
+    .ring-wrap { position: relative; width: 150px; height: 150px; margin: 0 auto 1.5rem; }
+    .ring-wrap svg { transform: rotate(-90deg); }
+    .ring-bg   { fill: none; stroke: rgba(255,255,255,.05); stroke-width: 10; }
+    .ring-arc  {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke: url(#rg);
+      stroke-dasharray: 408.41;
+      stroke-dashoffset: 408.41;
+      transition: stroke-dashoffset 1.4s cubic-bezier(0.22,1,0.36,1);
+    }
+    .ring-inner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-score { font-size: 2.6rem; font-weight: 900; color: var(--t); line-height: 1; }
+    .ring-sub   { font-size: .7rem; color: var(--tm); margin-top: 2px; }
+
+    /* Grade badge */
+    .grade-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 18px;
+      border-radius: 99px;
+      font-size: .9rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .grade-msg { font-size: .85rem; color: var(--tm); line-height: 1.6; margin-bottom: 1.5rem; }
+
+    /* Factor breakdown bars */
+    .factors { margin-top: .5rem; }
+    .factor-row { margin-bottom: .85rem; }
+    .factor-meta { display: flex; justify-content: space-between; font-size: .75rem; margin-bottom: 4px; }
+    .factor-meta .fname { color: var(--t); font-weight: 500; }
+    .factor-meta .fpct  { color: var(--tm); }
+    .bar-bg { height: 6px; background: rgba(255,255,255,.06); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 1s ease; width: 0; }
+
+    /* ─── Tips ──────────────────────────────────────── */
+    .tips-list { margin-top: 1rem; }
+    .tip-item {
+      display: flex; gap: 10px;
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--bdr);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: .6rem;
+      font-size: .8rem;
+      color: var(--tm);
+      line-height: 1.5;
+    }
+    .tip-icon { font-size: .95rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* ─── Timetable ─────────────────────────────────── */
+    .tt-section { margin-top: 2rem; display: none; animation: fadeUp .7s ease-out; }
+    .tt-section.full { grid-column: 1 / -1; }
+    .tt-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .tt-title { font-size: 1.1rem; font-weight: 700; color: #c4b5fd; }
+    .tt-badge {
+      font-size: .7rem; font-weight: 700;
+      padding: 4px 12px; border-radius: 99px;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .tt-legend { font-size: .75rem; color: var(--tm); margin-bottom: 1.25rem; }
+    .tt-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 600px) { .tt-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 400px) { .tt-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .day-card {
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--bdr);
+      border-radius: 14px;
+      padding: 10px 8px;
+      transition: all .25s;
+    }
+    .day-card.weekend { border-color: rgba(139,92,246,.2); background: rgba(139,92,246,.04); }
+    .day-card:hover { transform: translateY(-4px); border-color: rgba(139,92,246,.35); background: rgba(139,92,246,.08); }
+
+    .day-name {
+      font-size: .7rem; font-weight: 800;
+      text-transform: uppercase; color: #a78bfa;
+      margin-bottom: 8px; padding-bottom: 6px;
+      border-bottom: 1px solid var(--bdr);
+    }
+    .session {
+      font-size: .68rem; color: var(--tm);
+      margin-bottom: 6px; padding: 5px 6px;
+      background: rgba(255,255,255,.03);
+      border-radius: 8px;
+    }
+    .session .stime { font-weight: 700; color: var(--t); display: block; margin-bottom: 2px; }
+    .session .stask { display: block; line-height: 1.3; }
+    .session .sdur  { display: block; color: #6b7faa; font-size: .62rem; margin-top: 2px; }
+    .stype-tag {
+      display: inline-block;
+      font-size: .58rem; font-weight: 700;
+      padding: 1px 5px; border-radius: 4px;
+      text-transform: uppercase; letter-spacing: .5px;
+      margin-top: 2px;
+    }
+
+    /* ─── Animations ────────────────────────────────── */
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-16px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(20px);  } to { opacity:1; transform:translateY(0); } }
+
+    .footer { text-align: center; color: var(--tm); font-size: .72rem; margin-top: 3rem; opacity: .5; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="page-header">
+  <h1>Grade Predictor</h1>
+  <p>Enter your study habits — get your predicted score &amp; a custom weekly plan</p>
+</div>
+
+<!-- Main Grid -->
+<div class="main-grid">
+
+  <!-- ── LEFT: Input Card ─────────────────────────── -->
+  <div class="card" style="animation: fadeUp .65s ease-out;">
+    <div class="card-title">📊 Your Study Habits</div>
+
+    <div class="input-group">
+      <div class="input-label">Daily Study Hours <span>0 – 24 hrs</span></div>
+      <div class="input-wrap">
+        <span class="input-icon">📚</span>
+        <input type="number" id="study" placeholder="e.g. 6.5" min="0" max="24" step="0.5"
+               oninput="fill(this, 24, 'f-study')">
+      </div>
+      <div class="track"><div class="track-fill" id="f-study"></div></div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Attendance Percentage <span>0 – 100 %</span></div>
+      <div class="input-wrap">
+        <span class="input-icon">🏫</span>
+        <input type="number" id="attendance" placeholder="e.g. 92" min="0" max="100" step="1"
+               oninput="fill(this, 100, 'f-att')">
+      </div>
+      <div class="track"><div class="track-fill" id="f-att"></div></div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Sleep Hours / Night <span>0 – 12 hrs</span></div>
+      <div class="input-wrap">
+        <span class="input-icon">🌙</span>
+        <input type="number" id="sleep" placeholder="e.g. 7.5" min="0" max="12" step="0.5"
+               oninput="fill(this, 12, 'f-sleep')">
+      </div>
+      <div class="track"><div class="track-fill" id="f-sleep"></div></div>
+    </div>
+
+    <button id="predict-btn" onclick="predict()">
+      <div class="btn-row">
+        <div class="spinner" id="spinner"></div>
+        <span id="btn-text">✨ Predict My Grade</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- ── RIGHT: Result Card ───────────────────────── -->
+  <div class="card" style="animation: fadeUp .8s ease-out;">
+    <div class="card-title">🎯 Your Result</div>
+
+    <!-- Placeholder state -->
+    <div id="placeholder" style="color:var(--tm); font-size:.9rem; display:flex; flex-direction:column; align-items:center; justify-content:center; height:80%; text-align:center; gap:.75rem;">
+      <div style="font-size:3rem;">📈</div>
+      <p>Fill in your habits on the left<br>and hit <strong style="color:#a78bfa">Predict My Grade</strong></p>
+    </div>
+
+    <!-- Result -->
+    <div id="result-panel">
+      <!-- SVG gradient def -->
+      <svg width="0" height="0" style="position:absolute">
+        <defs>
+          <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%"   stop-color="#8b5cf6"/>
+            <stop offset="100%" stop-color="#d946ef"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Animated ring -->
+      <div class="ring-wrap">
+        <svg viewBox="0 0 140 140" width="150" height="150">
+          <circle class="ring-bg"  cx="70" cy="70" r="65"/>
+          <circle class="ring-arc" id="ring-arc" cx="70" cy="70" r="65"/>
+        </svg>
+        <div class="ring-inner">
+          <span class="ring-score" id="ring-score">0</span>
+          <span class="ring-sub">/ 100</span>
+        </div>
+      </div>
+
+      <!-- Grade badge + message -->
+      <div style="text-align:center; margin-bottom:1.5rem;">
+        <div class="grade-badge" id="grade-badge">–</div>
+        <div class="grade-msg" id="grade-msg"></div>
+      </div>
+
+      <!-- Factor Bars -->
+      <div class="factors" id="factor-bars"></div>
+    </div>
+  </div>
+
+  <!-- ── FULL WIDTH: Tips ─────────────────────────── -->
+  <div class="card" id="tips-card" style="display:none; grid-column: 1 / -1; animation: fadeUp .9s ease-out;">
+    <div class="card-title">💡 Personalised Tips</div>
+    <div class="tips-list" id="tips-list"></div>
+  </div>
+
+  <!-- ── FULL WIDTH: Timetable ───────────────────── -->
+  <div class="card" id="tt-card" style="display:none; grid-column: 1 / -1; animation: fadeUp 1s ease-out;">
+    <div class="tt-header">
+      <span class="tt-title">📅 7-Day Study Plan</span>
+      <span class="tt-badge" id="tt-badge">–</span>
+    </div>
+    <p class="tt-legend" id="tt-legend"></p>
+    <div class="tt-grid" id="tt-grid"></div>
+  </div>
+
+</div>
+
+<div class="footer">Powered by scikit-learn · Flask · Vanilla JS</div>
+
+<script>
+  /* ── Helpers ──────────────────────────────────────── */
+  function fill(input, max, barId) {
+    const pct = Math.min(Math.max(parseFloat(input.value) || 0, 0) / max * 100, 100);
+    document.getElementById(barId).style.width = pct + '%';
+  }
+
+  function animateCounter(el, target, duration = 1300) {
+    const start = performance.now();
+    (function step(now) {
+      const p = Math.min((now - start) / duration, 1);
+      const e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(e * target);
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = target;
+    })(start);
+  }
+
+  function animateBar(el, width, delay = 0) {
+    setTimeout(() => { el.style.width = width + '%'; }, delay);
+  }
+
+  function animateRing(score) {
+    const circ = 2 * Math.PI * 65; // 408.41
+    const offset = circ - (Math.min(score, 100) / 100) * circ;
+    setTimeout(() => { document.getElementById('ring-arc').style.strokeDashoffset = offset; }, 120);
+  }
+
+  /* ── Grade Config ─────────────────────────────────── */
+  function gradeInfo(s) {
+    if (s >= 90) return { label:'🏆 A+', bg:'rgba(16,185,129,.18)', clr:'#10b981', msg:"Outstanding! You are in the elite tier. Keep this momentum going — you're achieving excellently." };
+    if (s >= 80) return { label:'🥇 A',  bg:'rgba(99,102,241,.18)', clr:'#818cf8', msg:"Excellent work! You have a very strong performance. A bit more focused effort could push you into A+." };
+    if (s >= 70) return { label:'✅ B',  bg:'rgba(59,130,246,.18)', clr:'#60a5fa', msg:"Good performance! You have a solid foundation. Targeted revision and consistent study will lift you to A." };
+    if (s >= 60) return { label:'📊 C',  bg:'rgba(245,158,11,.18)', clr:'#fbbf24', msg:"You are getting there. Improving both study hours and attendance consistency can quickly push you up a grade." };
+    if (s >= 50) return { label:'⚠️ D',  bg:'rgba(239,68,68,.12)', clr:'#f87171', msg:"You are at risk. Focus on attending all classes, increasing daily study hours, and sleeping better." };
+    return               { label:'❌ F',  bg:'rgba(239,68,68,.18)', clr:'#ef4444', msg:"Critical attention needed. Consider speaking with your teacher and restructuring your study routine entirely." };
+  }
+
+  /* ── Tips ─────────────────────────────────────────── */
+  function getTips(study, att, sleep) {
+    const tips = [];
+    if (study < 3)        tips.push({ i:'📚', t:'<strong>Study at least 4–6 hours daily.</strong> Even 1 extra hour can significantly shift your predicted score.' });
+    if (study > 10)       tips.push({ i:'⚡', t:'High study hours are great, but make sure you take <strong>25-min Pomodoro breaks</strong> to avoid burnout.' });
+    if (att < 75)         tips.push({ i:'🏫', t:'<strong>Attendance below 75%</strong> strongly hurts your performance. Missing class means missing key explanations.' });
+    if (att >= 75 && att < 90) tips.push({ i:'📈', t:'Try to push attendance above <strong>90%</strong> — instructors often share exam hints in class.' });
+    if (sleep < 6)        tips.push({ i:'😴', t:'You\'re not getting enough sleep. <strong>7–8 hours</strong> is optimal for memory consolidation and focus.' });
+    if (sleep > 9)        tips.push({ i:'⏰', t:'<strong>Too much sleep</strong> reduces productive study time. Aim for a consistent 7–8 hr schedule.' });
+    if (tips.length === 0) tips.push({ i:'⭐', t:'Your habits look great! <strong>Stay consistent</strong>, review past papers regularly, and aim to improve further.' });
+    tips.push({ i:'🧠', t:'Use <strong>active recall</strong> instead of rereading notes — it is scientifically the most effective study method.' });
+    tips.push({ i:'🗂️', t:'Plan your week every <strong>Sunday evening</strong>. Knowing exactly what to study each day removes decision fatigue.' });
+    return tips;
+  }
+
+  /* ── Timetable Plans ──────────────────────────────── */
+  const PLANS = {
+    intensive: {
+      name: 'Intensive Reboot',
+      clr: '#ef4444',
+      bg: 'rgba(239,68,68,.15)',
+      legend: 'Score under 60 → heavy daily sessions prioritising core theory, active recall and problem-solving.',
+      weekday: [
+        { time:'07:30', task:'Core Theory',     dur:'90 min',  type:'Focus',    tc:'#818cf8', tb:'rgba(99,102,241,.15)' },
+        { time:'12:00', task:'Active Recall',   dur:'45 min',  type:'Review',   tc:'#34d399', tb:'rgba(52,211,153,.12)' },
+        { time:'16:00', task:'Problem Sets',    dur:'60 min',  type:'Practice', tc:'#fbbf24', tb:'rgba(251,191,36,.12)' },
+        { time:'20:00', task:'Chapter Revision',dur:'60 min',  type:'Revision', tc:'#f472b6', tb:'rgba(244,114,182,.12)' },
+      ],
+      weekend: [
+        { time:'09:00', task:'Past Papers',     dur:'2 hrs',   type:'Exam Prep',tc:'#ef4444', tb:'rgba(239,68,68,.12)' },
+        { time:'14:00', task:'Weak Areas',      dur:'90 min',  type:'Deep Dive',tc:'#818cf8', tb:'rgba(99,102,241,.15)' },
+        { time:'19:00', task:'Weekly Review',   dur:'45 min',  type:'Recap',    tc:'#34d399', tb:'rgba(52,211,153,.12)' },
+      ]
+    },
+    growth: {
+      name: 'Growth Accelerator',
+      clr: '#f59e0b',
+      bg: 'rgba(245,158,11,.15)',
+      legend: 'Score 60–84 → balanced daily deep-work, project tasks and regular recaps to close the gap.',
+      weekday: [
+        { time:'09:00', task:'New Concepts',    dur:'90 min',  type:'Deep Work',tc:'#818cf8', tb:'rgba(99,102,241,.15)' },
+        { time:'14:00', task:'Practice Qs',     dur:'60 min',  type:'Practice', tc:'#fbbf24', tb:'rgba(251,191,36,.12)' },
+        { time:'19:30', task:'Notes & Recap',   dur:'45 min',  type:'Recap',    tc:'#34d399', tb:'rgba(52,211,153,.12)' },
+      ],
+      weekend: [
+        { time:'10:00', task:'Timed Past Paper',dur:'2 hrs',   type:'Exam Prep',tc:'#ef4444', tb:'rgba(239,68,68,.12)' },
+        { time:'15:00', task:'Topic Projects',  dur:'90 min',  type:'Project',  tc:'#f472b6', tb:'rgba(244,114,182,.12)' },
+        { time:'20:00', task:'Weekly Planning', dur:'30 min',  type:'Planning', tc:'#6b7faa', tb:'rgba(107,127,170,.12)' },
+      ]
+    },
+    elite: {
+      name: 'Elite Maintenance',
+      clr: '#10b981',
+      bg: 'rgba(16,185,129,.15)',
+      legend: 'Score 85+ → lighter maintenance sessions, mock exams and strategic planning to stay on top.',
+      weekday: [
+        { time:'10:00', task:'Light Review',    dur:'60 min',  type:'Review',   tc:'#34d399', tb:'rgba(52,211,153,.12)' },
+        { time:'15:30', task:'Advanced Topics', dur:'60 min',  type:'Deep Work',tc:'#818cf8', tb:'rgba(99,102,241,.15)' },
+        { time:'20:30', task:'Day Summary',     dur:'30 min',  type:'Recap',    tc:'#6b7faa', tb:'rgba(107,127,170,.12)' },
+      ],
+      weekend: [
+        { time:'09:30', task:'Full Mock Exam',  dur:'2.5 hrs', type:'Exam Prep',tc:'#ef4444', tb:'rgba(239,68,68,.12)' },
+        { time:'15:00', task:'Peer Teaching',   dur:'60 min',  type:'Teaching', tc:'#f472b6', tb:'rgba(244,114,182,.12)' },
+        { time:'19:00', task:'Next Week Plan',  dur:'30 min',  type:'Planning', tc:'#6b7faa', tb:'rgba(107,127,170,.12)' },
+      ]
+    }
+  };
+
+  const DAYS = [
+    { short:'Mon', isWeekend:false },
+    { short:'Tue', isWeekend:false },
+    { short:'Wed', isWeekend:false },
+    { short:'Thu', isWeekend:false },
+    { short:'Fri', isWeekend:false },
+    { short:'Sat', isWeekend:true  },
+    { short:'Sun', isWeekend:true  },
+  ];
+
+  /* ── Generate Timetable ───────────────────────────── */
+  function generateTimetable(score) {
+    const plan = score < 60 ? PLANS.intensive : score < 85 ? PLANS.growth : PLANS.elite;
+    const badge = document.getElementById('tt-badge');
+    badge.textContent = plan.name;
+    badge.style.background = plan.bg;
+    badge.style.color = plan.clr;
+    badge.style.border = `1px solid ${plan.clr}40`;
+    document.getElementById('tt-legend').textContent = plan.legend;
+
+    const grid = document.getElementById('tt-grid');
+    grid.innerHTML = '';
+
+    DAYS.forEach(({ short, isWeekend }) => {
+      const sessions = isWeekend ? plan.weekend : plan.weekday;
+      const card = document.createElement('div');
+      card.className = 'day-card' + (isWeekend ? ' weekend' : '');
+      let html = `<div class="day-name">${short}</div>`;
+      sessions.forEach(s => {
+        html += `
+          <div class="session">
+            <span class="stime">${s.time}</span>
+            <span class="stask">${s.task}</span>
+            <span class="sdur">${s.dur}</span>
+            <span class="stype-tag" style="color:${s.tc}; background:${s.tb}; border:1px solid ${s.tc}30">${s.type}</span>
+          </div>`;
+      });
+      card.innerHTML = html;
+      grid.appendChild(card);
+    });
+
+    document.getElementById('tt-card').style.display = 'block';
+  }
+
+  /* ── Factor Breakdown Bars ────────────────────────── */
+  function renderFactors(study, att, sleep) {
+    const studyPct = Math.min((study / 10) * 100, 100);
+    const attPct   = att;
+    const sleepPct = (sleep <= 8) ? (sleep / 8) * 100 : Math.max(0, 100 - (sleep - 8) * 15);
+
+    const factors = [
+      { name:'Study Hours',      pct: studyPct, clr:'#818cf8',  bg:'rgba(99,102,241,.12)' },
+      { name:'Attendance',       pct: attPct,   clr:'#34d399', bg:'rgba(52,211,153,.1)' },
+      { name:'Sleep Quality',    pct: sleepPct, clr:'#f472b6', bg:'rgba(244,114,182,.1)' },
+    ];
+
+    const wrap = document.getElementById('factor-bars');
+    wrap.innerHTML = '<div style="font-size:.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--tm); margin-bottom:.75rem;">Input Breakdown</div>';
+
+    factors.forEach((f, i) => {
+      const div = document.createElement('div');
+      div.className = 'factor-row';
+      div.innerHTML = `
+        <div class="factor-meta">
+          <span class="fname">${f.name}</span>
+          <span class="fpct">${Math.round(f.pct)}%</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" id="bar-${i}" style="background:linear-gradient(90deg, ${f.clr}, ${f.bg.replace('rgba','rgb').replace(', .','').replace(')',')')}"></div>
+        </div>`;
+      wrap.appendChild(div);
+      setTimeout(() => {
+        document.getElementById(`bar-${i}`).style.background = `linear-gradient(90deg, ${f.clr}dd, ${f.clr}55)`;
+        animateBar(document.getElementById(`bar-${i}`), f.pct, 80 + i * 120);
+      }, 300);
+    });
+  }
+
+  /* ── Main predict ─────────────────────────────────── */
+  async function predict() {
+    const studyEl = document.getElementById('study');
+    const attEl   = document.getElementById('attendance');
+    const sleepEl = document.getElementById('sleep');
+
+    if (!studyEl.value || !attEl.value || !sleepEl.value) {
+      alert('Please fill in all three fields!');
+      return;
+    }
+
+    const study = parseFloat(studyEl.value);
+    const att   = parseFloat(attEl.value);
+    const sleep = parseFloat(sleepEl.value);
+
+    const btn    = document.getElementById('predict-btn');
+    const sp     = document.getElementById('spinner');
+    const btext  = document.getElementById('btn-text');
+    btn.disabled = true;
+    sp.style.display = 'block';
+    btext.textContent = 'Predicting…';
+
+    try {
+      const res  = await fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ study_hours: study, attendance: att, sleep_hours: sleep })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        const score = Math.min(Math.max(Math.round(data.prediction), 0), 100);
+        const grade = gradeInfo(score);
+
+        // Show panels
+        document.getElementById('placeholder').style.display = 'none';
+        document.getElementById('result-panel').style.display = 'block';
+
+        // Ring + counter
+        animateRing(score);
+        animateCounter(document.getElementById('ring-score'), score);
+
+        // Grade badge
+        const badge = document.getElementById('grade-badge');
+        badge.textContent = grade.label;
+        badge.style.background = grade.bg;
+        badge.style.color = grade.clr;
+        badge.style.border = `1px solid ${grade.clr}40`;
+        document.getElementById('grade-msg').textContent = grade.msg;
+
+        // Factor bars
+        renderFactors(study, att, sleep);
+
+        // Tips
+        const tips = getTips(study, att, sleep);
+        const tipsCard = document.getElementById('tips-card');
+        const tipsList = document.getElementById('tips-list');
+        tipsList.innerHTML = tips.map(t =>
+          `<div class="tip-item"><span class="tip-icon">${t.i}</span><span>${t.t}</span></div>`
+        ).join('');
+        tipsCard.style.display = 'block';
+
+        // Timetable
+        setTimeout(() => generateTimetable(score), 400);
+
+      } else {
+        alert('Prediction error: ' + data.error);
+      }
+    } catch (e) {
+      alert('Cannot reach the server. Make sure Flask is running!');
+    } finally {
+      btn.disabled = false;
+      sp.style.display = 'none';
+      btext.textContent = '✨ Predict My Grade';
+    }
+  }
+</script>
+</body>
+</html>
